@@ -22,6 +22,10 @@ shopt -s histappend
 HISTSIZE=10000
 HISTFILESIZE=20000
 
+# For pgf90 and nsys
+export TMPDIR=/tmp
+
+
 # check the window size after each command and, if necessary,
 # update the values of LINES and COLUMNS.
 shopt -s checkwinsize
@@ -74,6 +78,8 @@ if [ "$color_prompt" = yes ]; then
       local git_status="$(git status 2>&1 )" # 2> /dev/null)"
       if [[ $git_status =~ "Your branch is up to date with" ]]; then
          echo -e '=)'
+      elif [[ $git_status =~ "nothing to commit" ]]; then
+         echo -e '=)'
       elif [[ $git_status =~ "Your branch is ahead of" ]]; then
          echo -e '+)'
       elif [[ $git_status =~ "Your branch is behind " ]]; then
@@ -116,10 +122,10 @@ if [ "$color_prompt" = yes ]; then
     PS1="\[$COLOR_BLUE\]\u@"
     hname=$(hostname | cut -f1 -d.)
     case $hname in
-    "bgo-1515")
+    "bgo-2027")
        PS1+="\[$COLOR_BLUE\]\h"
        ;;
-    "UX430UNR")
+    "NORCE-10")
        PS1+="\[$COLOR_BLUE\]\h"
        ;;
     *)
@@ -182,8 +188,12 @@ alias mtm='~/Dropbox/MT_Software_Suite_linux-x64_2019.1.1/mtmanager/linux-x64/bi
 alias lock='gnome-screensaver-command -l'
 alias logout='gnome-session-quit'
 alias top='htop'
+alias tec360='~/.tecplot/360ex_2025r2/bin/tec360'
+alias tec360beta='~/.tecplot/360ex_beta/bin/tec360'
+alias tec360rend='~/.tecplot/tecplot360exrenderingenginepreview/bin/tec360'
 alias tec360b='tec360 --osmesa -b '
-
+alias dus='du -sh -- * | sort -h'
+alias mydf='df -H  --output=source,fstype,size,used,pcent,avail,target'
 
 function evince {
    rm -r  ~/.config/ibus
@@ -244,14 +254,33 @@ fi
 
 PATH="$PATH:/usr/local/bin"
 PATH="$PATH:/ecl/macros"
-PATH="$PATH:$HOME/.tecplot/360ex_2023r1/bin"
-PATH="$PATH:$HOME/.tecplot/chorus_2023r1/bin"
-PATH="$PATH:$HOME/.tecplot/tecplotrs2021r2/bin"
-PATH="$PATH:$HOME/bin"
-PATH="$PATH:$HOME/.local/bin"
-#PATH="$HOME/.gnuplot/bin:$PATH"
-#export GNUPLOT_DRIVER_DIR=/home/AD.NORCERESEARCH.NO/geev/.gnuplot/libexec/gnuplot/5.4
-PATH="$PATH:."
+
+#PATH="$PATH:$HOME/.tecplot/360ex_beta/bin"
+#PATH="$PATH:$HOME/.tecplot/chorus_beta/bin"
+
+#PATH="$PATH:$HOME/.tecplot/tecplot360exrenderingenginepreview/bin"
+
+#PATH="$PATH:$HOME/.tecplot/360ex_2025r1/bin"
+#PATH="$PATH:$HOME/.tecplot/chorus_2025r1/bin"
+
+#PATH="$PATH:$HOME/.tecplot/tecplotrs2021r2/bin"
+export PATH="$PATH:$HOME/.local/bin"
+
+export PATH="$PATH:$HOME/bin"
+# nvfortran paths
+export NVHPC=/opt/nvidia/hpc_sdk
+export PATH=$NVHPC/Linux_x86_64/2025/compilers/bin:$PATH
+export PATH=$NVHPC/Linux_x86_64/2025/comm_libs/mpi/bin:$PATH
+export LD_LIBRARY_PATH=$NVHPC/Linux_x86_64/2025/comm_libs/mpi/lib:$LD_LIBRARY_PATH
+export LD_LIBRARY_PATH=$NVHPC/Linux_x86_64/2025/math_libs/lib64:$LD_LIBRARY_PATH
+export HWLOC_HIDE_ERRORS=1
+# Clean NVIDIA MPI defaults (no IB hardware)
+export OMPI_MCA_coll_hcoll_enable=0
+export UCX_TLS=sm,tcp,cuda_copy,cuda_ipc
+export HWLOC_HIDE_ERRORS=1
+
+
+export PATH="$PATH:."
 
 export FCEDIT=vi
 export EDITOR=vi
@@ -269,8 +298,27 @@ export LM_LICENSE_FILE=/ecl/macros/license.lic
 export LC_NUMERIC="en_US.UTF-8"
 
 export GREP_COLORS='ms=01;31:mc=01;31:sl=:cx=31:fn=33:ln=32:bn=32:se=36'
-export CDPATH=".:../:$HOME:$HOME/Dropbox/:$HOME/Dropbox/Programs:$HOME/Dropbox/Projects:$HOME/Dropbox/Publications:$HOME/Dropbox/Apps/Overleaf/:$HOME/Dropbox/Statoil/:$HOME/ERT"
+export CDPATH=".:../:$HOME:$HOME/Dropbox/:$HOME/Dropbox/Progs:$HOME/Dropbox/Projects:$HOME/Dropbox/Publications:$HOME/Dropbox/Apps/Overleaf/:$HOME/Dropbox/Statoil/:$HOME/ERT"
 
 export CONAN_CACERT_PATH=/etc/ssl/certs/ca-certificates.crt
 export OPENSSL_CONF=/home/AD.NORCERESEARCH.NO/geev/.config/ssl.conf
 
+export OMP_NUM_THREADS=14
+
+# Disable idle dimming
+gsettings set org.gnome.settings-daemon.plugins.power idle-dim false
+# Prevent screen blanking in both Xorg and Wayland
+if [ "$XDG_SESSION_TYPE" = "x11" ]; then
+    # Disable DPMS if supported
+    xset q 2>/dev/null | grep -q "DPMS (Energy Star)" && xset -dpms
+elif [ "$XDG_SESSION_TYPE" = "wayland" ]; then
+    # Only start inhibitor if not already running
+    if ! pgrep -x gnome-session-inhibit >/dev/null; then
+        # Run in background to keep session awake
+        gnome-session-inhibit --inhibit idle --inhibit suspend --reason "No screen blank" sleep infinity &
+    fi
+fi
+# Never suspend on AC power
+gsettings set org.gnome.settings-daemon.plugins.power sleep-inactive-ac-type 'nothing'
+# Never suspend on battery
+gsettings set org.gnome.settings-daemon.plugins.power sleep-inactive-battery-type 'nothing'

@@ -35,6 +35,7 @@ let g:tex_indent_brace=0
 :ab bmdf     %\begin{mdframed}\end{mdframed}%0kki
 :ab balign   %\begin{align} &  \label{eq:}\\   & \label{eq:}\end{align}%kkki
 :ab bsplit      \begin{split}\end{split}
+:ab bs          \mys{}{}Fsl
 :ab bfi      %\begin{figure}[p]\caption{   \label{fig:}}\end{figure}%kkkI
 :ab bi       %\begin{itemize}\item\end{itemize}%kkA 
 :ab bq       %\begin{quote}\end{quote}%kkI
@@ -79,9 +80,10 @@ let g:tex_indent_brace=0
 \\usepackage{newtxtext}
 \\usepackage[a4paper,head=20mm,headsep=7mm,top=20mm,left=20mm,right=20mm,bottom=20mm]{geometry}
 \\begin{document}
-\\hfill Bergen \today
+\\setlength{\parindent}{0pt} \setlength{\parskip}{3mm}
+\\hfill Bergen \today\\
 \Yours sincerely,\\
-\\includegraphics[width=0.3\textwidth]{/home/geve/Dropbox/signatureGE.png}\\
+\\includegraphics[width=0.3\textwidth]{/home/AD.NORCERESEARCH.NO/geev/Dropbox/Signatures/signatureGE.png}\\
 \Geir Evensen \\
 \Chief Scientist at NORCE Norwegian Research Centre AS\\
 \+47 93 09 09 47\\

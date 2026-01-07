@@ -1,6 +1,5 @@
 " Specify a directory for plugins
 " - Avoid using standard Vim directory names like 'plugin'
-"call plug#begin('~/.vim/plugged')
 "
 "call plug#end()
 
@@ -12,8 +11,46 @@
 " have made, as well as sanely reset options when re-sourcing .vimrc
 set nocompatible
 
-set wildoptions=pum
 
+" map alt_gr_r to CTRL_r
+nnoremap ® <C-r>
+inoremap ® <C-r>
+
+" map alt_gr_b to CTRL_b
+nnoremap “ <C-b>
+inoremap “ <C-b>
+
+" map alt_gr_f to CTRL_f
+nnoremap đ <C-f>
+inoremap đ <C-f>
+
+" map AI_v to CTRL_v
+nnoremap [O  <C-v>
+inoremap [O  <C-v>
+
+" map alt_gr_v to CTRL_v
+nnoremap „ <C-v>
+inoremap „ <C-v>
+
+" map alt_gr_d to CTRL_d
+nnoremap ð <C-d>
+inoremap ð <C-d>
+
+" map alt_gr_t to CTRL_t
+nnoremap þ <C-t>
+inoremap þ <C-t>
+
+" map alt_gr_d to CTRL_d
+nnoremap ª <C-a>
+inoremap ª <C-a>
+
+"set wildoptions=pum
+
+
+" < → shift left (the usual behavior).
+" gv → reselect the last visual selection.
+" (pressing < twice) will shift left twice instead of once and then losing selection.
+" visual shifting (builtin-repeat)
 " visual shifting (builtin-repeat)
 vnoremap < <gv
 vnoremap > >gv
@@ -130,7 +167,7 @@ set exrc
 set listchars=tab:→\ ,nbsp:␣,trail:•,precedes:«,extends:»
 set list
 
-" Switch between spit windows
+" Switch between split windows
 "noremap <silent> <C-Right> <c-w>l
 "noremap <silent> <C-Left> <c-w>h
 "noremap <silent> <C-Up> <c-w>k
@@ -139,23 +176,33 @@ set list
 " Formatting paragraph
 " nnoremap <F1> gqap
 nnoremap <F1> gq}
+
 " Formatting until next %
 nnoremap <F2> gq/%
+
 " Show all special characters and spaces etc on/off
 nnoremap <F3> :set listchars=tab:→\ ,space:·,nbsp:␣,trail:•,eol:¶,precedes:«,extends:»:set list
 nnoremap <F4> :set listchars=tab:→\ ,nbsp:␣,trail:•,precedes:«,extends:»:set list
+
 "Remove all trailing whitespace by pressing F5
-nnoremap <F5> ma:let _s=@/<Bar>:%s/\s\+$//e<Bar>:let @/=_s<Bar><CR>'a
+"nnoremap <F5> ma:let _s=@/<Bar>:%s/\%ua0/ /ge<Bar>:%s/\s\+$//e<Bar>:let @/=_s<CR>'a
+nnoremap <F5> ma:let _s=@/<Bar>:%s/\%ua0/ /ge<Bar>:%s/\s\+$//e<Bar>:%s/\r//e<Bar>:let @/=_s<CR>'a
+
 "Switch of search highlightning
 nnoremap <F6> :noh
+
 " Introduce a space between each character
 xnoremap <F7> s<c-r>=substitute(@", '.\ze.', '& ', 'g')<cr>
+
 " To remove parantheses (start with cursor on a paranthes and it will remove also the matching one)
 nnoremap <F8> ma%x`ax
+
 " Vim spell checker 
-nnoremap <F9> :setlocal spell! spelllang=en_us<CR>
-" add index of selection
-nnoremap <F10> yiWo\index{}P
+"nnoremap <F9> :setlocal spell! spelllang=en_us<CR>
+nnoremap <F9> mx}o\index{}P`x
+
+" add current word as index
+nnoremap <F10> mxyiW}o\index{}P`x
 
 "Remapping PgUp PgDw and arrow keys to work in insert mode
 inoremap [6~ 
@@ -177,6 +224,7 @@ cabbrev B b
 " Cycling through buffers
 nnoremap <C-Right> :bn
 nnoremap <C-Left> :bp
+nnoremap <C-Down> :bd
 
 " Cycling through vimgreps
 nnoremap <A-Right> :cnext
