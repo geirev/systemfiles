@@ -1,91 +1,123 @@
-set noautoindent
-set noshowmatch
-set autowrite
-set wrapmargin=8
-set nonumber
-set norelativenumber
-set report=1
-set tabstop=50
-set shiftwidth=3
-set nomagic
-map  :!pdflatex %
-map  :!bibtex $(basename % \.tex).aux 2> /dev/null 
-map  :!evince $(basename % \.tex).pdf 2> /dev/null & 
-inoremap å {\aa}
-inoremap Å {\AA}
-inoremap æ {\ae}
-inoremap Æ {\AE}
-inoremap ø {\o}
-inoremap Ø {\O}
+" LaTeX editing settings
+setlocal noautoindent
+setlocal nosmartindent
+setlocal nocindent
+setlocal indentexpr=
+setlocal wrapmargin=8
+setlocal nonumber
+setlocal norelativenumber
+setlocal tabstop=50
+setlocal shiftwidth=3
+setlocal softtabstop=3
+setlocal expandtab
+
+" Compile LaTeX document
+nnoremap <C-L> :!pdflatex %:S<CR>
+
+" Run BibTeX
+nnoremap <C-N> :!bibtex %:r:S<CR>
+
+" Open PDF in Evince
+nnoremap <C-X> :!evince %:r:S.pdf 2>/dev/null &<CR>
+
+" Norwegian characters in LaTeX notation
+inoremap <buffer> å {\aa}
+inoremap <buffer> Å {\AA}
+inoremap <buffer> æ {\ae}
+inoremap <buffer> Æ {\AE}
+inoremap <buffer> ø {\o}
+inoremap <buffer> Ø {\O}
 
 " Remove funny auto indents in tex files
-let g:tex_indent_items=0
-let g:tex_indent_and=0
-let g:tex_indent_brace=0
+setlocal indentexpr=
 
 " https://thevaluable.dev/vim-expert/     : dnc deletes content of next curly bracket
-:onoremap nc :normal! f{vi{<cr>
+" Operate on the contents of the next curly brackets
+onoremap <buffer> nc :normal! f{vi{<CR>
 
-:ab bg       \includegraphics[width=0.99\textwidth,trim= 0 0 0 0]{}
-:ab ba       %\begin{array}{lcr}  &  &  &  \\\end{array}%kkI
-:ab bc          \begin{center}\end{center}k0i
-:ab bd       %\begin{description}\item[]\end{description}%kk$i
-:ab ben      %\begin{enumerate}\item\end{enumerate}%kkA
-:ab beq      %\begin{equation}\label{eq:}\end{equation}%0kkki
-:ab bmdf     %\begin{mdframed}\end{mdframed}%0kki
-:ab balign   %\begin{align} &  \label{eq:}\\   & \label{eq:}\end{align}%kkki
-:ab bsplit      \begin{split}\end{split}
-:ab bs          \mys{}{}Fsl
-:ab bfi      %\begin{figure}[p]\caption{   \label{fig:}}\end{figure}%kkkI
-:ab bi       %\begin{itemize}\item\end{itemize}%kkA 
-:ab bq       %\begin{quote}\end{quote}%kkI
-:ab bt       %\begin{table}[tb]\caption{\label{tab:}}\end{table}%kkk0i
-:ab btab        \begin{tabular}{}\hline &  &\\\hline\end{tabular}
-:ab btb      %\begin{tabbing} \= \= \=   \kill\>     \\\end{tabbing}%%kkkI
-:ab bv       %\begin{verbatim}\end{verbatim}%kki
-:ab bcase       \begin{cases}\end{cases}
-:ab blabe    \label{eq:}F:
-:ab blabs    \label{sec:}F:
-:ab bref (\ref{eq:})F:
-:ab brefe Eq.~(\ref{eq:})F:
-:ab brefee Eqs.~(\ref{eq:}) and (\ref{eq:})2F:
-:ab brefs Sec.~\ref{sec:}F:
-:ab brefc Chap.~\ref{chap:}F:
-:ab breft Tab.~\ref{tab:}F:
-:ab breff Fig.~\ref{fig:}F:
-:ab brefff Figs.~\ref{fig:} and \ref{fig:}F:
-:ab bind \setlength{\parindent}{0pt} \setlength{\parskip}{3mm}
-:ab bfra \frac{}{}2F{
-:ab bgra \includegraphics[width=0.3\textwidth]{}
+" Graphics
+inoreabbrev <buffer> bgra \includegraphics[width=0.99\textwidth,trim= 0 0 0 0]{}
 
-:iab bart 
-\\documentclass[11pt,a4paper]{article}
-\\usepackage[pdftex]{xcolor}
-\\usepackage[pdftex]{graphicx}
-\\usepackage{epstopdf}
-\\usepackage{amsthm}
-\\usepackage{newtxmath}
-\\usepackage{newtxtext}
-\\usepackage[a4paper,head=20mm,headsep=7mm,top=20mm,left=20mm,right=20mm,bottom=20mm]{geometry}
-\\begin{document}
-\\end{document}
+" Mathematical environments
+inoreabbrev <buffer> ba %<CR>\begin{array}{lcr}<CR>  &  &  &  \\<CR>\end{array}<CR>%<Esc>kkI
+inoreabbrev <buffer> beq %<CR>\begin{equation}<CR><CR>\label{eq:}<CR>\end{equation}<CR>%<Esc>0kkki
+inoreabbrev <buffer> balign %<CR>\begin{align}<CR> &  \label{eq:}\\<CR>  & \label{eq:}<CR>\end{align}<CR>%<Esc>kkki
+inoreabbrev <buffer> bsplit \begin{split}<CR>\end{split}<Esc>
+inoreabbrev <buffer> bcase \begin{cases}<CR><CR>\end{cases}<CR>
+inoreabbrev <buffer> bfrac \frac{}{}<Esc>2F{a
 
-:iab bletter 
-\\documentclass[11pt,a4paper]{article}
-\\usepackage[pdftex]{xcolor}
-\\usepackage[pdftex]{graphicx}
-\\usepackage{epstopdf}
-\\usepackage{amsthm}
-\\usepackage{newtxmath}
-\\usepackage{newtxtext}
-\\usepackage[a4paper,head=20mm,headsep=7mm,top=20mm,left=20mm,right=20mm,bottom=20mm]{geometry}
-\\begin{document}
-\\setlength{\parindent}{0pt} \setlength{\parskip}{3mm}
-\\hfill Bergen \today\\
-\Yours sincerely,\\
-\\includegraphics[width=0.3\textwidth]{/home/AD.NORCERESEARCH.NO/geev/Dropbox/Signatures/signatureGE.png}\\
-\Geir Evensen \\
-\Chief Scientist at NORCE Norwegian Research Centre AS\\
-\+47 93 09 09 47\\
-\geev@norceresearch.no
-\\end{document}
+" Text environments
+inoreabbrev <buffer> bc \begin{center}<CR><CR>\end{center}<Esc>k0i
+inoreabbrev <buffer> bd %<CR>\begin{description}<CR>\item[]<CR>\end{description}<CR>%<Esc>kk$i
+inoreabbrev <buffer> ben %<CR>\begin{enumerate}<CR>\item<CR>\end{enumerate}<CR>%<Esc>kkA
+inoreabbrev <buffer> bi %<CR>\begin{itemize}<CR>\item<CR>\end{itemize}<CR>%<Esc>kkA
+inoreabbrev <buffer> bmdf %<CR>\begin{mdframed}<CR><CR>\end{mdframed}<CR>%<Esc>0kki
+inoreabbrev <buffer> bq %<CR>\begin{quote}<CR><CR>\end{quote}<CR>%<Esc>kkI
+inoreabbrev <buffer> bv %<CR>\begin{verbatim}<CR><CR>\end{verbatim}<CR>%<Esc>kki
+
+" Figures and tables
+inoreabbrev <buffer> bfi %<CR>\begin{figure}[p]<CR><CR>\caption{   \label{fig:}}<CR>\end{figure}<CR>%<Esc>kkkI
+inoreabbrev <buffer> bt %<CR>\begin{table}[tb]<CR><CR>\caption{\label{tab:}}<CR>\end{table}<CR>%<Esc>kkk0i
+inoreabbrev <buffer> btab \begin{tabular}{}<CR>\hline<CR> &  &\\<CR>\hline<CR>\end{tabular}<Esc>
+inoreabbrev <buffer> btb %<CR>\begin{tabbing}<CR> \= \= \=   \kill<CR>\>     \\<CR>\end{tabbing}<CR>%<CR>%<Esc>kkkI
+
+" Paragraph formatting
+inoreabbrev <buffer> bind \setlength{\parindent}{0pt} \setlength{\parskip}{3mm}
+
+" Presentation slides
+inoreabbrev <buffer> bs \mys{}{}<Esc>2F{a
+inoreabbrev <buffer> bcol <CR>
+    \\begin{columns}[T]<CR>
+    \\begin{column}{0.40\textwidth}<CR>
+    \\end{column}<CR>
+    \\begin{column}{0.60\textwidth}<CR>
+    \\end{column}<CR>
+    \\end{columns}
+
+" Labels
+inoreabbrev <buffer> blabe \label{eq:}<Esc>F:a
+inoreabbrev <buffer> blabs \label{sec:}<Esc>F:a
+
+" References
+inoreabbrev <buffer> bref (\ref{eq:})<Esc>F:a
+inoreabbrev <buffer> brefe Eq.~(\ref{eq:})<Esc>F:a
+inoreabbrev <buffer> brefee Eqs.~(\ref{eq:}) and (\ref{eq:})<Esc>2F:a
+inoreabbrev <buffer> brefs Sec.~\ref{sec:}<Esc>F:a
+inoreabbrev <buffer> brefc Chap.~\ref{chap:}<Esc>F:a
+inoreabbrev <buffer> breft Tab.~\ref{tab:}<Esc>F:a
+inoreabbrev <buffer> breff Fig.~\ref{fig:}<Esc>F:a
+inoreabbrev <buffer> brefff Figs.~\ref{fig:} and \ref{fig:}<Esc>2F:a
+
+
+inoreabbrev <buffer> bart <CR>
+    \\documentclass[11pt,a4paper]{article}<CR>
+    \\usepackage[pdftex]{xcolor}<CR>
+    \\usepackage[pdftex]{graphicx}<CR>
+    \\usepackage{epstopdf}<CR>
+    \\usepackage{amsthm}<CR>
+    \\usepackage{newtxtext}<CR>
+    \\usepackage{newtxmath}<CR>
+    \\usepackage[a4paper,head=20mm,headsep=7mm,top=20mm,left=20mm,right=20mm,bottom=20mm]{geometry}<CR>
+    \\begin{document}<CR>
+    \\end{document}<Esc>kA
+
+inoreabbrev <buffer> bletter <CR>
+    \\documentclass[11pt,a4paper]{article}<CR>
+    \\usepackage[pdftex]{xcolor}<CR>
+    \\usepackage[pdftex]{graphicx}<CR>
+    \\usepackage{epstopdf}<CR>
+    \\usepackage{amsthm}<CR>
+    \\usepackage{newtxtext}<CR>
+    \\usepackage{newtxmath}<CR>
+    \\usepackage[a4paper,head=20mm,headsep=7mm,top=20mm,left=20mm,right=20mm,bottom=20mm]{geometry}<CR>
+    \\begin{document}<CR>
+    \\setlength{\parindent}{0pt} \setlength{\parskip}{3mm}<CR>
+    \\hfill Bergen \today\\<CR>
+    \<CR>
+    \Yours sincerely,\\<CR>
+    \\includegraphics[width=0.3\textwidth]{/home/AD.NORCERESEARCH.NO/geev/Dropbox/Signatures/signatureGE.png}\\<CR>
+    \Geir Evensen \\<CR>
+    \Chief Scientist at NORCE Norwegian Research Centre AS\\<CR>
+    \+47 93 09 09 47\\<CR>
+    \geev@norceresearch.no<CR>
+    \\end{document}

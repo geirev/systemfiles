@@ -188,12 +188,21 @@ alias mtm='~/Dropbox/MT_Software_Suite_linux-x64_2019.1.1/mtmanager/linux-x64/bi
 alias lock='gnome-screensaver-command -l'
 alias logout='gnome-session-quit'
 alias top='htop'
-alias tec360='~/.tecplot/360ex_2025r2/bin/tec360'
+alias tec360='~/.tecplot/360ex_2026r1/bin/tec360'
 alias tec360beta='~/.tecplot/360ex_beta/bin/tec360'
 alias tec360rend='~/.tecplot/tecplot360exrenderingenginepreview/bin/tec360'
 alias tec360b='tec360 --osmesa -b '
 alias dus='du -sh -- * | sort -h'
 alias mydf='df -H  --output=source,fstype,size,used,pcent,avail,target'
+alias queue="ssh geev@hpc 'squeue -p gpu -o \"%.18i %.12u %.16j %.12P %.2t %.12M %.12l %.20e %.20N\"'"
+alias turb="ssh geev@hpc 'ls rundudgeon/tur*'"
+
+function stat {
+    ssh geev@hpc '
+        file=$(ls -t rundudgeon/slurm-*.out | head -1)
+        tail -n 20 "$file" | sed "/pseudo2D/d"
+    '
+}
 
 function evince {
    rm -r  ~/.config/ibus
@@ -225,8 +234,28 @@ function gg {
    grep -ir "$1" *   | sed -e "/Binary file/d" -e "/html/d"
 }
 
+extract() {
+  if [ -f "$1" ]; then
+    case "$1" in
+      *.tar.bz2) tar xjf "$1" ;;
+      *.tar.gz) tar xzf "$1" ;;
+      *.bz2) bunzip2 "$1" ;;
+      *.rar) unrar x "$1" ;;
+      *.gz) gunzip "$1" ;;
+      *.tar) tar xf "$1" ;;
+      *.tbz2) tar xjf "$1" ;;
+      *.tgz) tar xzf "$1" ;;
+      *.zip) unzip "$1" ;;
+      *.7z) 7z x "$1" ;;
+      *) echo "unknown archive" ;;
+    esac
+  fi
+}
+
 function ff {
-   find . -name "$1" -print
+   find . -name "$1"
+#   find . -type f -iname "*$1*"
+#   find .  -iname "*$1*"
 }
 
 function cmd {
@@ -269,10 +298,10 @@ export PATH="$PATH:$HOME/.local/bin"
 export PATH="$PATH:$HOME/bin"
 # nvfortran paths
 export NVHPC=/opt/nvidia/hpc_sdk
-export PATH=$NVHPC/Linux_x86_64/2025/compilers/bin:$PATH
-export PATH=$NVHPC/Linux_x86_64/2025/comm_libs/mpi/bin:$PATH
-export LD_LIBRARY_PATH=$NVHPC/Linux_x86_64/2025/comm_libs/mpi/lib:$LD_LIBRARY_PATH
-export LD_LIBRARY_PATH=$NVHPC/Linux_x86_64/2025/math_libs/lib64:$LD_LIBRARY_PATH
+export PATH=$NVHPC/Linux_x86_64/2026/compilers/bin:$PATH
+export PATH=$NVHPC/Linux_x86_64/2026/comm_libs/mpi/bin:$PATH
+export LD_LIBRARY_PATH=$NVHPC/Linux_x86_64/2026/comm_libs/mpi/lib:$LD_LIBRARY_PATH
+export LD_LIBRARY_PATH=$NVHPC/Linux_x86_64/2026/math_libs/lib64:$LD_LIBRARY_PATH
 export HWLOC_HIDE_ERRORS=1
 # Clean NVIDIA MPI defaults (no IB hardware)
 export OMPI_MCA_coll_hcoll_enable=0

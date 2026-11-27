@@ -25,8 +25,8 @@ nnoremap đ <C-f>
 inoremap đ <C-f>
 
 " map AI_v to CTRL_v
-nnoremap [O  <C-v>
-inoremap [O  <C-v>
+"nnoremap [O  <C-v>
+"inoremap [O  <C-v>
 
 " map alt_gr_v to CTRL_v
 nnoremap „ <C-v>
@@ -59,7 +59,7 @@ set fileformat=unix
 set encoding=UTF-8
 
 "set viminfofile=NONE
-set viminfo=%,<800,'10,/50,:100,h,f0,n~/.vim/cache/.viminfo
+set viminfo=%,<800,'10,/50,:1000,h,f0,n~/.vim/cache/.viminfo
 "           | |    |   |   |    | |  + viminfo file path
 "           | |    |   |   |    | + file marks 0-9,A-Z 0=NOT stored
 "           | |    |   |   |    + disable 'hlsearch' loading viminfo
@@ -72,7 +72,7 @@ set viminfo=%,<800,'10,/50,:100,h,f0,n~/.vim/cache/.viminfo
 " Attempt to determine the type of a file based on its name and possibly its
 " contents. Use this to allow intelligent auto-indenting for each filetype,
 " and for plugins that are filetype specific.
-"filetype indent plugin on
+filetype plugin on
 
 " Enable syntax highlighting
 syntax on
@@ -135,18 +135,28 @@ set visualbell
 " is unset, this does nothing.
 set t_vb=
 
-" save undo trees in files
+" Directories for persistent Vim data
+call mkdir(expand('~/.vim/undo'), 'p', 0700)
+call mkdir(expand('~/.vim/swap'), 'p', 0700)
+call mkdir(expand('~/.vim/backup'), 'p', 0700)
+call mkdir(expand('~/.vim/cache'), 'p', 0700)
+
+" Persistent undo
 set undofile
-set undodir=~/.vim/undo
-" number of undo saved
+set undodir=~/.vim/undo//
 set undolevels=10000
 
-set directory=.
-set runtimepath^=~/.vim/pack/tpope/start/surround/plugin/surround.vim
-set runtimepath^=~/.vim/pack/tpope/start/repeat/autoload/repeat.vim
+" Swap and backup files
+set directory=~/.vim/swap//
+set backupdir=~/.vim/backup//
+set writebackup
+
+"set runtimepath^=~/.vim/pack/tpope/start/surround/plugin/surround.vim
+"set runtimepath^=~/.vim/pack/tpope/start/repeat/autoload/repeat.vim
 set norelativenumber
 set nonumber
-set noshowmatch
+set showmatch
+set matchtime=2
 set showmode
 set autowrite
 set wrapmargin=8
@@ -164,8 +174,25 @@ set softtabstop=3
 set expandtab
 set nomagic
 set exrc
+"set secure
 set listchars=tab:→\ ,nbsp:␣,trail:•,precedes:«,extends:»
 set list
+
+
+" Keep context visible when scrolling
+set scrolloff=5
+set sidescrolloff=5
+
+" Natural placement of new split windows
+set splitbelow
+set splitright
+
+" Command-line completion and history
+set wildmode=longest:full,full
+set history=1000
+
+" Do not interpret leading zeros as octal numbers
+set nrformats-=octal
 
 " Switch between split windows
 "noremap <silent> <C-Right> <c-w>l
@@ -181,18 +208,37 @@ nnoremap <F1> gq}
 nnoremap <F2> gq/%
 
 " Show all special characters and spaces etc on/off
-nnoremap <F3> :set listchars=tab:→\ ,space:·,nbsp:␣,trail:•,eol:¶,precedes:«,extends:»:set list
-nnoremap <F4> :set listchars=tab:→\ ,nbsp:␣,trail:•,precedes:«,extends:»:set list
+"nnoremap <F3> :set listchars=tab:→\ ,space:·,nbsp:␣,trail:•,eol:¶,precedes:«,extends:»
+:set list
+"nnoremap <F4> :set listchars=tab:→\ ,nbsp:␣,trail:•,precedes:«,extends:»
+:set list
+
+" Show all whitespace characters
+nnoremap <F3> :set listchars=tab:→\ ,space:·,nbsp:␣,trail:•,eol:¶,precedes:«,extends:»<CR>:set list<CR>
+
+" Show selected whitespace characters
+nnoremap <F4> :set listchars=tab:→\ ,nbsp:␣,trail:•,precedes:«,extends:»<CR>:set list<CR>
 
 "Remove all trailing whitespace by pressing F5
-"nnoremap <F5> ma:let _s=@/<Bar>:%s/\%ua0/ /ge<Bar>:%s/\s\+$//e<Bar>:let @/=_s<CR>'a
-nnoremap <F5> ma:let _s=@/<Bar>:%s/\%ua0/ /ge<Bar>:%s/\s\+$//e<Bar>:%s/\r//e<Bar>:let @/=_s<CR>'a
+"nnoremap <F5> ma:let _s=@/<Bar>:%s/\%ua0/ /ge<Bar>:%s/\s\+$//e<Bar>:%s/\r//e<Bar>:let @/=_s<CR>'a
+function! CleanWhitespace() abort
+    let l:view = winsaveview()
+    let l:search = @/
+
+    silent! %s/\m\%u00a0/ /ge
+    silent! %s/\m\s\+$//e
+    silent! %s/\r//ge
+
+    let @/ = l:search
+    call winrestview(l:view)
+endfunction
+nnoremap <silent> <F5> :call CleanWhitespace()<CR>
 
 "Switch of search highlightning
-nnoremap <F6> :noh
+nnoremap <silent> <F6> :nohlsearch<CR>
 
 " Introduce a space between each character
-xnoremap <F7> s<c-r>=substitute(@", '.\ze.', '& ', 'g')<cr>
+xnoremap <F7> s<C-r>=substitute(@", '\m.\ze.', '& ', 'g')<CR>
 
 " To remove parantheses (start with cursor on a paranthes and it will remove also the matching one)
 nnoremap <F8> ma%x`ax
@@ -205,11 +251,11 @@ nnoremap <F9> mx}o\index{}P`x
 nnoremap <F10> mxyiW}o\index{}P`x
 
 "Remapping PgUp PgDw and arrow keys to work in insert mode
-inoremap [6~ 
-inoremap [5~ 
+inoremap <PageDown> <Esc><C-f>
+inoremap <PageUp>   <Esc><C-b>
 
 " mapping escape to jj in insert mode
-imap jj <ESC>
+inoremap jj <ESC>
 
 " Fixing typos on command line like writing :E automatically switches to :e
 cabbrev E e
@@ -222,13 +268,16 @@ cabbrev B b
 "nnoremap <C-Right> :tabnext<CR>
 
 " Cycling through buffers
-nnoremap <C-Right> :bn
-nnoremap <C-Left> :bp
-nnoremap <C-Down> :bd
+nnoremap <silent> <C-Right> :bn<CR>
+nnoremap <silent> <C-Left>  :bp<CR>
+nnoremap <silent> <C-Up>    :ls<CR>
+nnoremap <silent> <C-Down>  :bd<CR>
 
 " Cycling through vimgreps
-nnoremap <A-Right> :cnext
-nnoremap <A-Left> :cprev
+nnoremap <silent> <A-Right> :cnext<CR>
+nnoremap <silent> <A-Left>  :cprev<CR>
+nnoremap <silent> <A-Up>    :copen<CR>
+nnoremap <silent> <A-Down>  :cclose<CR>
 
 let fortran_free_source=1
 let fortran_have_tabs=0
@@ -241,10 +290,38 @@ function! SourceIfExists(file)
     exe 'source' a:file
   endif
 endfunction
-
 autocmd FileType plaintex,tex,latex :source ~/Dropbox/systemfiles/exrc_tex
 autocmd FileType fortran  :source ~/Dropbox/systemfiles/exrc_fortran
 
+" Source configuration file if it exists
+function! SourceIfExists(file) abort
+    let l:file = expand(a:file)
+    if filereadable(l:file)
+        execute 'source' fnameescape(l:file)
+    endif
+endfunction
 
-" source local .exrc file if it exist
-autocmd FileType * call SourceIfExists(".exrc")
+" Filetype-specific and project-specific configuration
+augroup CustomFileTypes
+    autocmd!
+    autocmd FileType plaintex,tex,latex
+        \ call SourceIfExists('~/Dropbox/systemfiles/exrc_tex')
+
+    autocmd FileType fortran
+        \ call SourceIfExists('~/Dropbox/systemfiles/exrc_fortran')
+
+    autocmd FileType * call SourceIfExists('.exrc')
+augroup END
+
+" Use ripgrep if available
+if executable('rg')
+    set grepprg=rg\ --vimgrep\ --smart-case
+    set grepformat=%f:%l:%c:%m
+endif
+
+" Automatically display search and compilation results
+augroup AutoQuickfix
+    autocmd!
+    autocmd QuickFixCmdPost grep,grepadd,vimgrep,vimgrepadd,make cwindow
+    autocmd QuickFixCmdPost lgrep,lgrepadd,lvimgrep,lvimgrepadd,lmake lwindow
+augroup END

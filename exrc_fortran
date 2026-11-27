@@ -1,71 +1,43 @@
-set autoindent
-set showmatch
-set autowrite
-set wrapmargin=8
-set nonumber
-set norelativenumber
-set report=1
-set tabstop=50
-set shiftwidth=3
-set nomagic
-map  :!make new:!make tags:!make CUDA=1
-map  :!make new:!make tags:!make GFORTRAN=1
-map  :!make new
-map  :!make tags
+setlocal autoindent
+setlocal wrapmargin=8
+setlocal nonumber
+setlocal norelativenumber
+setlocal tabstop=50
+setlocal shiftwidth=3
+setlocal softtabstop=3
+setlocal expandtab
+
+"map  :!make new:!make tags:!make CUDA=1
+"map  :!make new:!make tags:!make GFORTRAN=1
+
+nnoremap <C-C> :!make new && make tags && make CUDA=1<CR>
+nnoremap <C-L> :!make new && make tags && make GFORTRAN=1<CR>
 
 "":set colorcolumn=133
-match Error /\%133v.\+/
+match Error /\m\%>132v./
 
-:iab brea 
-\real, intent(in) ::
+" Variable declarations
+inoreabbrev <buffer> brea real, intent(in) ::
+inoreabbrev <buffer> bint integer, intent(in) ::
+inoreabbrev <buffer> bcha character(len=3), intent(in) ::
 
-:iab bint 
-\integer, intent(in) ::
+" Formatted print statement
+inoreabbrev <buffer> bpri print '(a,10f13.4)','desc: ',X(1,1:10)
 
-:iab bcha 
-\character(len=3), intent(in) ::
+" DO loop
+inoreabbrev <buffer> bdo do i=1,100<CR><CR>enddo<Esc>ki
 
-:iab bpri 
-\print '(a,10f13.4)','desc: ',X(1,1:10)
+" SELECT CASE construct
+inoreabbrev <buffer> bsel select case(VAR)<CR>case('xxx')<CR>case default<CR>end select<Esc>?VAR<CR>ciw
 
-:iab bdo 
-\for i=1,100
-\do
-\enddo
+" IF construct
+inoreabbrev <buffer> bif if (TEST) then<CR>else<CR>endif<Esc>?TEST<CR>ciw
 
-:iab bsel 
-\select case(VAR)
-\case('xxx')
-\case default
-\end select?VARciw
+" Function module
+inoreabbrev <buffer> bfun module m_FUN<CR>use mod_dimensions<CR>use mod_states<CR>implicit none<CR>contains<CR>real function FUN()<CR><CR>end function FUN<CR>end module m_FUN
 
-:iab bif 
-\if (TEST) then
-\else
-\endif?TESTciw
+" Subroutine module
+inoreabbrev <buffer> bsub module m_SUB<CR>use mod_dimensions<CR>use mod_states<CR>implicit none<CR>contains<CR>subroutine SUB()<CR><CR>end subroutine SUB<CR>end module m_SUB
 
-:iab bfun 
-\module m_FUN
-\use mod_dimensions
-\use mod_states
-\contains
-\real function m_FUN
-\
-\end subroutine
-\end module
-
-:iab bsub 
-\module m_SUB
-\use mod_dimensions
-\use mod_states
-\contains
-\subroutine SUB
-\
-\end subroutine
-\end module
-
-:iab bmain 
-\program main
-\use mod_dimensions
-\use mod_states
-\end program
+" Main program
+inoreabbrev <buffer> bmain program main<CR>use mod_dimensions<CR>use mod_states<CR>implicit none<CR><CR>end program main

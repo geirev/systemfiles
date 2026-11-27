@@ -1,4 +1,5 @@
 .vim/undo
-.vim/cache/.viminfo
+.vim/swap
+.vim/backup
 .vim/cache/
 .vim/.netrwhist
