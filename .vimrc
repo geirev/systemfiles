@@ -11,6 +11,9 @@
 " have made, as well as sanely reset options when re-sourcing .vimrc
 set nocompatible
 
+" Enhanced completion in command-line mode
+set wildmenu
+
 
 " map alt_gr_r to CTRL_r
 nnoremap ® <C-r>
@@ -180,7 +183,7 @@ set list
 
 
 " Keep context visible when scrolling
-set scrolloff=5
+set scrolloff=0
 set sidescrolloff=5
 
 " Natural placement of new split windows

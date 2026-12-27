@@ -197,6 +197,13 @@ alias mydf='df -H  --output=source,fstype,size,used,pcent,avail,target'
 alias queue="ssh geev@hpc 'squeue -p gpu -o \"%.18i %.12u %.16j %.12P %.2t %.12M %.12l %.20e %.20N\"'"
 alias turb="ssh geev@hpc 'ls rundudgeon/tur*'"
 
+alias smimon='nvidia-smi --query-gpu=timestamp,temperature.gpu,power.draw,clocks.sm,clocks.mem,utilization.gpu --format=csv -l 1'
+alias smipow='nvidia-smi -q -d POWER'
+
+lbmmpi() {
+    mpirun -np "$1" --map-by slot:PE=3 --bind-to core boltzmann
+}
+
 function stat {
     ssh geev@hpc '
         file=$(ls -t rundudgeon/slurm-*.out | head -1)
@@ -333,6 +340,19 @@ export CONAN_CACERT_PATH=/etc/ssl/certs/ca-certificates.crt
 export OPENSSL_CONF=/home/AD.NORCERESEARCH.NO/geev/.config/ssl.conf
 
 export OMP_NUM_THREADS=14
+
+
+# NVIDIA CUDA Multi-Process Service (MPS)
+mps_start() {
+    export CUDA_MPS_LOG_DIRECTORY="$HOME/.nvidia-mps/log"
+    mkdir -p "$CUDA_MPS_LOG_DIRECTORY"
+    nvidia-cuda-mps-control -d
+}
+
+mps_stop() {
+    echo quit | nvidia-cuda-mps-control
+}
+
 
 # Disable idle dimming
 gsettings set org.gnome.settings-daemon.plugins.power idle-dim false
